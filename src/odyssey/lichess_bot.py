@@ -320,10 +320,14 @@ class OdysseyBot:
                 if len(self.active) >= MAX_GAMES:
                     continue
             try:
-                bots = [b for b in self._online_bots()
-                        if b["id"] != self.me.lower() and cooldown.get(b["id"], 0) < time.time()]
+                online = [b for b in self._online_bots() if b["id"] != self.me.lower()]
             except Exception as exc:
                 log.warning("couldn't list online bots: %s", exc)
+                continue
+            bots = [b for b in online if cooldown.get(b["id"], 0) < time.time()]
+            if not bots:
+                log.info("all %d online bots are cooling down; waiting", len(online))
+                time.sleep(60)
                 continue
             # Bots that accepted before go first; the rest in random order.
             random.shuffle(bots)
@@ -342,7 +346,7 @@ class OdysseyBot:
                     refused += 1
                     # A bot that accepted before was probably just busy: retry soon.
                     busy = target["id"] in accepted_before or outcome == "timeout"
-                    cooldown[target["id"]] = time.time() + (300 if busy else 6 * 3600)
+                    cooldown[target["id"]] = time.time() + (300 if busy else 3600)
                 except Exception as exc:
                     refused += 1
                     wait = 3600
@@ -359,7 +363,7 @@ class OdysseyBot:
     def _online_bots(self) -> list[dict[str, Any]]:
         import requests
 
-        r = requests.get(API + "/api/bot/online?nb=100", timeout=15, headers={"User-Agent": "OdysseyBot/0.1"})
+        r = requests.get(API + "/api/bot/online?nb=300", timeout=20, headers={"User-Agent": "OdysseyBot/0.1"})
         r.raise_for_status()
         return [json.loads(line) for line in r.text.splitlines() if line.strip()]
 
