@@ -63,6 +63,17 @@ def test_policy_from_flag_reads_value_before_variant_key(value, variant, expecte
     assert policy_from_flag(_Flag(value, variant)) is expected
 
 
+@pytest.mark.parametrize("api,expected", [
+    ("http://localhost:8000/api/v1/", "http://localhost:8000/api/"),
+    ("http://localhost:8000/api/v1", "http://localhost:8000/api/"),
+    ("https://flags.example.com/api/v1/", "https://flags.example.com/api/"),
+])
+def test_events_go_to_the_self_hosted_server_not_flagsmith_cloud(api, expected):
+    from odyssey.flags import events_base_url
+    assert events_base_url(api) == expected
+    assert "events.api.flagsmith.com" not in events_base_url(api)
+
+
 def test_expected_score():
     assert expected_score(1500, 1500) == pytest.approx(0.5)
     assert expected_score(1500, 1900) == pytest.approx(0.0909, abs=1e-3)

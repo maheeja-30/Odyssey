@@ -63,6 +63,30 @@ def test_summarise_by_band_and_policy():
     assert s["<1200"]["fixed"]["games_per_session"] == 1.5
 
 
+def test_resume_finishes_only_missing_players(tmp_path, monkeypatch):
+    import json as _json
+
+    from odyssey import datasim
+
+    data = tmp_path / "data"
+    data.mkdir()
+    q = list(range(40, 81))
+    row = {"n": 1000, "p": {"win": 0.5, "draw": 0.0, "loss": 0.5},
+           "plies_quantiles": {"win": q, "draw": q, "loss": q}}
+    (data / "outcomes_by_gap.json").write_text(_json.dumps({"bucket": 100, "meta": {}, "buckets": {"0": row}}))
+    always(0.5).save(data / "return_model.json")
+    (data / "ratings.json").write_text(_json.dumps([1500]))
+    out = tmp_path / "runs"
+    args = ["--offline", "--players", "10", "--data", str(data), "--out", str(out), "--run-id", "r", "--workers", "2"]
+    assert datasim.main(args) == 0
+    lines = (out / "datasim-r.jsonl").read_text().splitlines()
+    # Simulate an interruption: keep 6 of 10 players, then resume.
+    (out / "datasim-r.jsonl").write_text("\n".join(lines[:6]) + "\n")
+    assert datasim.main(args + ["--resume"]) == 0
+    ids = [_json.loads(x)["identity"] for x in (out / "datasim-r.jsonl").read_text().splitlines() if x.strip()]
+    assert len(ids) == 10 and len(set(ids)) == 10
+
+
 def test_collect_counts_both_sides():
     class G:
         usable, speed, white_elo, black_elo, result, plies = True, "rapid", 1500, 1600, "1-0", 60

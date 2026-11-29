@@ -35,14 +35,37 @@ class ExperimentClient(Protocol):
     def close(self) -> None: ...
 
 
+def events_base_url(api_url: str) -> str:
+    """Self-hosted events base URL for an API URL like http://localhost:8000/api/v1/.
+
+    The SDK sends events to `<events base>/v1/events`, and its default base is Flagsmith *Cloud*
+    (https://events.api.flagsmith.com/) even when api_url points at a self-hosted server. Self-hosted
+    Flagsmith receives events at `<api>/v1/events/`, so the base is the API URL without `v1/`.
+    """
+    base = api_url.rstrip("/")
+    if base.endswith("/v1"):
+        base = base[: -len("/v1")]
+    return base + "/"
+
+
 class FlagsmithExperiment:
-    def __init__(self, environment_key: str, api_url: str, flag_name: str):
+    def __init__(self, environment_key: str, api_url: str, flag_name: str,
+                 events_url: str | None = None, max_buffer_items: int = 20_000,
+                 flush_interval_seconds: float = 2.0):
         if not environment_key:
             raise ValueError("FLAGSMITH_ENVIRONMENT_KEY is empty")
         from flagsmith import Flagsmith  # imported here so tests don't need a server
+        from flagsmith.analytics import EventProcessorConfig
 
-        self._client = Flagsmith(environment_key=environment_key, api_url=api_url, enable_events=True)
+        config = EventProcessorConfig(
+            events_api_url=events_url or events_base_url(api_url),
+            max_buffer_items=max_buffer_items,
+            flush_interval_seconds=flush_interval_seconds,
+        )
+        self._client = Flagsmith(environment_key=environment_key, api_url=api_url, enable_events=True,
+                                 event_processor_config=config)
         self._flag = flag_name
+        self.events_url = config.events_api_url
 
     def assign(self, identifier: str, traits: dict[str, Any]) -> Policy:
         flag = self._client.get_experiment_flag(self._flag, identifier, traits)

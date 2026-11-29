@@ -59,4 +59,14 @@ The confirmatory run uses **seed 2026**, a new run id, and Flagsmith's own assig
 - **The live bot's `adaptive` blunder rate** comes from a documented starting rule, not a calibration against real humans. It logs each game's rating, blunder rate and result, so the rule can be checked afterwards.
 
 ## Deviations
-_None yet._
+- **2026-11-29, before any confirmatory data reached the experiment.**
+  - **What happened:** the first confirmatory attempt (run id `confirmatory`) was stopped after 934 players. The Flagsmith Python SDK sends experiment events to Flagsmith Cloud (`https://events.api.flagsmith.com/`) by default, even when its API URL points to a self-hosted server. So that attempt's exposures and events never reached this experiment, and the SDK's buffer overflowed ("Event buffer was full").
+  - **What left the machine:** synthetic identities, variant names and game lengths, plus the `simulation` environment key, which only works on the local server. No personal data.
+  - **Fix:** events are now sent to the self-hosted server (`<api>/v1/events`). A test event was confirmed with `202 Accepted`. The event buffer was raised and the flush interval shortened.
+  - **Rerun:** run id `confirmatory2`, same seed (2026), same design. The 934 identities from the stopped attempt have no exposures, so they're outside the experiment's analysis.
+- **2026-11-29, during `confirmatory2`.**
+  - **What happened:** the run was interrupted at 57,704 of 60,000 players when the controlling session ended. Docker Desktop also stopped, taking Flagsmith down.
+  - **Lost events:** the SDK had one batch of 351 events mid-retry at that moment. Those events were never delivered, and which players they belonged to can't be recovered.
+  - **Completion:** after Flagsmith restarted (data intact in its Postgres volume, all three experiments still enrolling), the remaining 2,296 players were simulated with `--resume`. Each player's identity, rating and random seed depend only on their index, so these are exactly the players the interrupted run would have produced.
+  - **Final run:** 60,000 unique players, 0 events dropped by the SDK in either part.
+  - **Analysis:** the local analysis (`odyssey.analyze`) uses the run's own per-player records, which are complete. Flagsmith's dashboard may be short those ≤351 events, at most about 0.2% of the run's events.

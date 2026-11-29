@@ -1,0 +1,108 @@
+{
+  "run_id": "confirmatory2",
+  "players": 60000,
+  "offline": false,
+  "fixed_rating": 1500,
+  "by_band": {
+    "1200-1599": {
+      "adaptive": {
+        "players": 7907,
+        "played_again_rate": 0.4989,
+        "games_per_session": 2.203,
+        "first_game_score": 0.5
+      },
+      "fixed": {
+        "players": 7969,
+        "played_again_rate": 0.4974,
+        "games_per_session": 2.195,
+        "first_game_score": 0.437
+      },
+      "humanlike": {
+        "players": 7845,
+        "played_again_rate": 0.4952,
+        "games_per_session": 2.211,
+        "first_game_score": 0.502
+      }
+    },
+    "1600-1999": {
+      "adaptive": {
+        "players": 5812,
+        "played_again_rate": 0.5105,
+        "games_per_session": 2.207,
+        "first_game_score": 0.496
+      },
+      "fixed": {
+        "players": 6063,
+        "played_again_rate": 0.5296,
+        "games_per_session": 2.285,
+        "first_game_score": 0.699
+      },
+      "humanlike": {
+        "players": 5853,
+        "played_again_rate": 0.503,
+        "games_per_session": 2.198,
+        "first_game_score": 0.501
+      }
+    },
+    "2000+": {
+      "adaptive": {
+        "players": 1200,
+        "played_again_rate": 0.5025,
+        "games_per_session": 2.211,
+        "first_game_score": 0.494
+      },
+      "fixed": {
+        "players": 1108,
+        "played_again_rate": 0.5307,
+        "games_per_session": 2.351,
+        "first_game_score": 0.814
+      },
+      "humanlike": {
+        "players": 1183,
+        "played_again_rate": 0.5021,
+        "games_per_session": 2.167,
+        "first_game_score": 0.498
+      }
+    },
+    "<1200": {
+      "adaptive": {
+        "players": 4971,
+        "played_again_rate": 0.5172,
+        "games_per_session": 2.219,
+        "first_game_score": 0.489
+      },
+      "fixed": {
+        "players": 5097,
+        "played_again_rate": 0.4979,
+        "games_per_session": 2.212,
+        "first_game_score": 0.212
+      },
+      "humanlike": {
+        "players": 4992,
+        "played_again_rate": 0.5038,
+        "games_per_session": 2.214,
+        "first_game_score": 0.494
+      }
+    },
+    "all": {
+      "adaptive": {
+        "players": 19890,
+        "played_again_rate": 0.5071,
+        "games_per_session": 2.209,
+        "first_game_score": 0.496
+      },
+      "fixed": {
+        "players": 20237,
+        "played_again_rate": 0.509,
+        "games_per_session": 2.235,
+        "first_game_score": 0.479
+      },
+      "humanlike": {
+        "players": 19873,
+        "played_again_rate": 0.5001,
+        "games_per_session": 2.205,
+        "first_game_score": 0.5
+      }
+    }
+  }
+}

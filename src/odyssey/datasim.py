@@ -90,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--offline", action="store_true", help="don't contact Flagsmith (even 3-way split locally)")
     parser.add_argument("--workers", type=int, default=8, help="parallel Flagsmith calls")
+    parser.add_argument("--resume", action="store_true",
+                        help="keep players already in the run's JSONL and only simulate the missing ones")
     parser.add_argument("--data", default="data")
     parser.add_argument("--out", default="runs")
     args = parser.parse_args(argv)
@@ -118,11 +120,22 @@ def main(argv: list[str] | None = None) -> int:
                           settings.fixed_elo, random.Random(args.seed * 1_000_003 + i), args.max_games)
 
     rows = []
+    rows_path = out_dir / f"datasim-{run_id}.jsonl"
+    todo = list(range(args.players))
+    if args.resume and rows_path.exists():
+        # Identities end in the player index, and each player's rating and RNG depend only on that
+        # index, so the missing players are exactly the ones the interrupted run didn't finish.
+        for line in rows_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rows.append(json.loads(line))
+        done = {int(r["identity"].rsplit("-", 1)[1]) for r in rows}
+        todo = [i for i in todo if i not in done]
+        print(f"Resuming: {len(done):,} players already done, {len(todo):,} to go", file=sys.stderr, flush=True)
     started = time.time()
     try:
-        with (out_dir / f"datasim-{run_id}.jsonl").open("w", encoding="utf-8") as out, \
+        with rows_path.open("a" if args.resume else "w", encoding="utf-8") as out, \
                 ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-            for future in as_completed(pool.submit(one, i) for i in range(args.players)):
+            for future in as_completed(pool.submit(one, i) for i in todo):
                 row = future.result()
                 rows.append(row)
                 out.write(json.dumps(row) + "\n")

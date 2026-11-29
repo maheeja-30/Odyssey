@@ -131,8 +131,34 @@ class Lichess:
 
     def post(self, path: str, **kwargs) -> Any:
         r = self._s.post(API + path, timeout=15, **kwargs)
-        r.raise_for_status()
+        if r.status_code >= 400:
+            # Lichess explains rejections in the body; keep it in the error.
+            raise RuntimeError(f"{r.status_code} on {path}: {r.text[:300]}")
         return r.json() if r.content else None
+
+    def challenge_and_wait(self, username: str, data: dict[str, Any], wait_seconds: float = 120) -> str:
+        """Challenge with keepAliveStream so it doesn't expire after Lichess's default 20s.
+
+        Returns "accepted", "declined", "canceled" or "timeout".
+        """
+        r = self._s.post(f"{API}/api/challenge/{username}", data={**data, "keepAliveStream": "true"},
+                         stream=True, timeout=(10, wait_seconds))
+        if r.status_code >= 400:
+            raise RuntimeError(f"{r.status_code} on /api/challenge/{username}: {r.text[:300]}")
+        deadline = time.time() + wait_seconds
+        try:
+            for line in r.iter_lines():
+                if line:
+                    msg = json.loads(line)
+                    if "done" in msg:
+                        return str(msg["done"])
+                if time.time() > deadline:
+                    return "timeout"
+        except Exception:
+            return "timeout"
+        finally:
+            r.close()  # closing the connection cancels a challenge that's still open
+        return "canceled"
 
     def get(self, path: str) -> Any:
         r = self._s.get(API + path, timeout=15)
@@ -185,6 +211,13 @@ class OdysseyBot:
                 self.li.post(f"/api/challenge/{ch['id']}/accept")
                 log.info("accepted %s from %s%s", ch["id"], ch["challenger"]["name"],
                          " (rematch)" if ch.get("rematchOf") else "")
+        elif kind == "challengeDeclined":
+            ch = event.get("challenge", {})
+            log.info("%s declined our challenge: %s", ch.get("destUser", {}).get("name", "?"),
+                     ch.get("declineReason") or ch.get("declineReasonKey") or "no reason given")
+        elif kind == "challengeCanceled":
+            ch = event.get("challenge", {})
+            log.info("challenge %s to %s expired or was canceled", ch.get("id"), ch.get("destUser", {}).get("name", "?"))
         elif kind == "gameStart":
             game_id = event["game"]["gameId"]
             with self.lock:
@@ -257,22 +290,47 @@ class OdysseyBot:
         log.info("game %s over: %s, opponent scored %s", game_id, state.get("status"), score)
 
     def _seek_loop(self) -> None:
-        """Layer 2: when idle, challenge an online bot to a casual 5+3 game."""
+        """Layer 2: while a game slot is free, challenge an online bot to a casual 3+2 game.
+
+        Lichess limits each bot to 100 games against other bots per day, and busy bots hit it early.
+        A bot that's refused is skipped until its limit resets (or for an hour, for other refusals).
+        """
+        cooldown: dict[str, float] = {}
         while True:
-            time.sleep(90)
+            time.sleep(45)
             with self.lock:
-                if self.active:
+                if len(self.active) >= MAX_GAMES:
                     continue
             try:
-                bots = [b for b in self._online_bots() if b["id"] != self.me.lower()]
-                if not bots:
-                    continue
-                target = random.choice(bots)
-                self.li.post(f"/api/challenge/{target['username']}",
-                             data={"rated": "false", "clock.limit": 300, "clock.increment": 3, "variant": "standard"})
-                log.info("challenged bot %s", target["username"])
+                bots = [b for b in self._online_bots()
+                        if b["id"] != self.me.lower() and cooldown.get(b["id"], 0) < time.time()]
             except Exception as exc:
-                log.warning("seek failed: %s", exc)
+                log.warning("couldn't list online bots: %s", exc)
+                continue
+            refused = 0
+            for target in random.sample(bots, k=min(25, len(bots))):
+                try:
+                    outcome = self.li.challenge_and_wait(
+                        target["username"],
+                        {"rated": "false", "clock.limit": 180, "clock.increment": 2, "variant": "standard"},
+                        wait_seconds=120)
+                    log.info("challenge to bot %s: %s (%d refused before it)", target["username"], outcome, refused)
+                    if outcome == "accepted":
+                        break
+                    refused += 1
+                    cooldown[target["id"]] = time.time() + 3600
+                except Exception as exc:
+                    refused += 1
+                    wait = 3600
+                    text = str(exc)
+                    if '"seconds":' in text:
+                        try:
+                            wait = int(text.split('"seconds":', 1)[1].split("}", 1)[0]) + 60
+                        except ValueError:
+                            pass
+                    cooldown[target["id"]] = time.time() + wait
+            else:
+                log.info("no bot accepted a challenge this round (%d refused)", refused)
 
     def _online_bots(self) -> list[dict[str, Any]]:
         import requests
@@ -335,22 +393,31 @@ def main(argv: list[str] | None = None) -> int:
     rng = random.Random()
     engine_lock = threading.Lock()
 
-    class LockedMover:
-        """Serialise engine use across the (at most MAX_GAMES) game threads."""
+    engines = {"stockfish": chess.engine.SimpleEngine.popen_uci(settings.stockfish_path)}
 
-        def __init__(self, inner):
-            self.inner = inner
+    class LockedMover:
+        """Serialise engine use across the (at most MAX_GAMES) game threads, and restart Stockfish
+        if it dies (e.g. a stray console signal), so a live game isn't lost."""
+
+        def __init__(self, spec: OpponentSpec, opponent_rating: int):
+            self.spec, self.opponent_rating = spec, opponent_rating
+
+        def _picker(self):
+            if self.spec.engine == "stockfish":
+                return StockfishPicker(engines["stockfish"], self.spec.setting, rng)
+            return Maia2Picker(maia_model, prepared, int(self.spec.setting), self.opponent_rating, rng)
 
         def choose(self, board):
             with engine_lock:
-                return self.inner.choose(board)
-
-    stockfish = chess.engine.SimpleEngine.popen_uci(settings.stockfish_path)
+                try:
+                    return self._picker().choose(board)
+                except chess.engine.EngineTerminatedError:
+                    log.warning("Stockfish died; restarting it")
+                    engines["stockfish"] = chess.engine.SimpleEngine.popen_uci(settings.stockfish_path)
+                    return self._picker().choose(board)
 
     def make_mover(spec: OpponentSpec, opponent_rating: int):
-        if spec.engine == "stockfish":
-            return LockedMover(StockfishPicker(stockfish, spec.setting, rng))
-        return LockedMover(Maia2Picker(maia_model, prepared, int(spec.setting), opponent_rating, rng))
+        return LockedMover(spec, opponent_rating)
 
     data = Path("data")
     data.mkdir(exist_ok=True)
@@ -359,10 +426,15 @@ def main(argv: list[str] | None = None) -> int:
                      data / "lichess_games.jsonl")
     try:
         bot.run(seek_bots=args.seek_bots)
+    except KeyboardInterrupt:
+        log.info("stopping (Ctrl-C)")
     finally:
         for client in experiments.values():
-            client.close()
-        stockfish.quit()
+            client.close()  # sends any buffered Flagsmith events
+        try:
+            engines["stockfish"].quit()
+        except Exception:
+            pass
     return 0
 
 
