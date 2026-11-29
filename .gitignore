@@ -24,3 +24,6 @@ data/dryrun/
 # Runs: keep summaries, not the per-player rows.
 runs/*
 !runs/*-summary.json
+
+# Video build outputs
+video/out/
