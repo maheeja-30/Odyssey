@@ -131,6 +131,13 @@ class Lichess:
 
     def post(self, path: str, **kwargs) -> Any:
         r = self._s.post(API + path, timeout=15, **kwargs)
+        for _ in range(3):
+            if r.status_code != 429:
+                break
+            # Lichess API rule: after a 429, wait a full minute before resuming.
+            log.warning("rate limited by Lichess on %s; waiting 60s", path)
+            time.sleep(60)
+            r = self._s.post(API + path, timeout=15, **kwargs)
         if r.status_code >= 400:
             # Lichess explains rejections in the body; keep it in the error.
             raise RuntimeError(f"{r.status_code} on {path}: {r.text[:300]}")
