@@ -123,7 +123,33 @@ Flagsmith shows *relative* differences (adaptive −0.3%), while the table above
 - These are the reasons for Layers 2–3.
 
 ## Results: Layers 2–3, live on Lichess
-_Live results as of 17:30 IST, 29 Nov 2026, added at the end of the run._
+The bot played live on Lichess from 12:14 to 17:41 IST on 29 Nov 2026. Casual games only, with every opponent assigned by Flagsmith in its own environment. Summary: `runs/live-summary.json`. The live layers are **exploratory**, as pre-registered: the samples are small, so no ship decision rests on them.
+
+**Layer 2: against real Lichess bots (26 games, 11 bots).** Bots don't "come back", so this layer checks the opponents themselves:
+
+| Variant | Games | Opponent's average score | Reading |
+|---|---|---|---|
+| `fixed` | 13 | 0.58 | Near even, since many willing bots were close to 1500 |
+| `adaptive` | 6 | **0.50** | **Exactly even.** The rating-to-blunder rule works on real opponents. |
+| `humanlike` | 7 | **1.00** | **Lost every game.** This confirms live that Maia-2's rating changes its style, not its strength. |
+
+**Layer 3: against real people (7 games, 4 players).**
+
+| Player | Variant | Games | Came back on their own? |
+|---|---|---|---|
+| Player 1 (1137) | `adaptive` | lost → draw (108 moves) | ✅ within a minute |
+| Player 2 (new account) | `fixed` | lost → won, via Rematch | ✅ |
+| Player 3 (831) | `humanlike` | won | no |
+| Player 4 (1657) | `fixed` | lost → won, via Rematch | ✅ |
+
+**3 of 4 real players came back on their own.** Usernames are hashed before reaching Flagsmith or any file. The Flagsmith environment shows the same exposures: control 2, adaptive 1, humanlike 1.
+
+![Flagsmith lichess-humans experiment: exposures by variant](docs/images/fs-humans-analysis.png)
+
+**What went wrong live, and what we changed** (each is in the git history):
+- **Two crashes from a slow Flagsmith.** The local server slowed while computing results. Assignment now retries with a 30 s timeout, and a game is aborted cleanly if no variant can be assigned.
+- **Rate limiting.** Seeking bots too fast triggered Lichess's `429` limit, which crashed one human game. The bot now waits a minute after a 429, as the Lichess API rules ask, and seeking was turned off to protect human games.
+- **Few willing bots.** Most Lichess bots refuse other bots, and the willing ones run out of their 100 bot games a day. That limited Layer 2 to 26 games.
 
 ---
 
@@ -162,7 +188,7 @@ _Live results as of 17:30 IST, 29 Nov 2026, added at the end of the run._
 copy .env.example .env            # fill in secrets, keys, the Stockfish path
 docker compose up -d              # self-hosted Flagsmith on http://localhost:8000
 uv sync --extra dev --extra sim
-uv run pytest                     # 66 tests, no engines or server needed
+uv run pytest                     # 67 tests, no engines or server needed
 
 # Rebuild the data from a Lichess archive slice (optional; the outputs are committed in data/)
 uv run python -m odyssey.fit_return --source "2026-10, first 300 MB" --out data < slice.pgn.zst
@@ -188,11 +214,13 @@ src/odyssey/
   datasim.py              Layer 1 simulation
   analyze.py              arm stats, A/A, sample ratio, bands, P(beat control)
   lichess_bot.py          Layers 2-3: OdysseyBot
+  live_summary.py         live layers summary (games, players, came back, opponent score)
   players.py, game.py     Stockfish-with-blunders, Maia-2, game loop
   calibration.py, separation.py   engine findings
 data/                     derived data and calibration results (small, reproducible)
 runs/                     run summaries and analyses
-tests/                    66 tests
+tests/                    67 tests
+video/                    the demo video, rendered from code (scenes, narration, music, build)
 ```
 
 ## Privacy

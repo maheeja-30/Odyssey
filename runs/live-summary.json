@@ -1,0 +1,52 @@
+{
+  "bot": {
+    "games": 26,
+    "players": 11,
+    "came_back": 5,
+    "by_arm": {
+      "fixed": {
+        "games": 13,
+        "players": 4,
+        "opponent_avg_score": 0.577,
+        "came_back": 3
+      },
+      "adaptive": {
+        "games": 6,
+        "players": 3,
+        "opponent_avg_score": 0.5,
+        "came_back": 1
+      },
+      "humanlike": {
+        "games": 7,
+        "players": 4,
+        "opponent_avg_score": 1.0,
+        "came_back": 1
+      }
+    }
+  },
+  "human": {
+    "games": 7,
+    "players": 4,
+    "came_back": 3,
+    "by_arm": {
+      "fixed": {
+        "games": 4,
+        "players": 2,
+        "opponent_avg_score": 0.5,
+        "came_back": 2
+      },
+      "adaptive": {
+        "games": 2,
+        "players": 1,
+        "opponent_avg_score": 0.25,
+        "came_back": 1
+      },
+      "humanlike": {
+        "games": 1,
+        "players": 1,
+        "opponent_avg_score": 1.0,
+        "came_back": 0
+      }
+    }
+  }
+}

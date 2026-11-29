@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #22301B;
+    background:
+      repeating-conic-gradient(rgba(118,150,86,.09) 0 25%, transparent 0 50%) 0 0 / 96px 96px,
+      radial-gradient(ellipse at 25% 30%, #F8F7E8, #EEEED2 70%); }
+  .left { position: absolute; left: 64px; top: 70px; width: 690px; }
+  .kicker { font-family: "Cascadia Mono", Consolas, monospace; font-size: 22px; letter-spacing: 4px;
+    font-weight: 700; color: #4E6B36; }
+  h1 { font-size: 96px; line-height: .98; font-weight: 900; letter-spacing: -3px; margin-top: 18px; }
+  h1 .g { color: #4E6B36; }
+  .sub { font-size: 30px; font-weight: 600; color: #4A5A3F; margin-top: 26px; line-height: 1.3; }
+  .pills { position: absolute; left: 64px; bottom: 58px; display: flex; gap: 14px; }
+  .pill { background: #769656; color: #fff; font-weight: 800; border-radius: 999px; padding: 12px 24px; font-size: 24px; }
+  .pill.soft { background: #fff; color: #4E6B36; border: 3px solid #769656; }
+  .board { position: absolute; right: 56px; top: 92px; width: 470px; height: 470px; border-radius: 14px;
+    overflow: hidden; border: 12px solid #fff; box-shadow: 0 26px 70px rgba(50,70,35,.35); transform: rotate(3deg); }
+  .board svg { width: 100%; height: 100%; display: block; }
+  .badge { position: absolute; right: 70px; top: 548px; background: #22301B; color: #F7F6E7;
+    border-radius: 16px; padding: 14px 22px; font-size: 26px; font-weight: 800; transform: rotate(3deg); }
+  .badge b { color: #C6E39B; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="kicker">ODYSSEY · A FLAGSMITH EXPERIMENT</div>
+    <h1>Should the bot<br><span class="g">let you win?</span></h1>
+    <div class="sub">60,000 players from real Lichess games,<br>plus a live chess bot on Lichess</div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="badge">Easy · <b>Medium</b> · Hard?</div>
+  <div class="pills">
+    <span class="pill">Flagsmith Experimentation</span>
+    <span class="pill soft">Toggle Wars · Track 01</span>
+  </div>
+  <script>
+    document.getElementById("board").innerHTML = window.BOARD || "";
+  </script>
+</body>
+</html>
