@@ -1,0 +1,17 @@
+Odyssey: demo video transcript
+
+[0:00–0:20] Every game with a computer opponent has to make one choice: what should the default be? Easy, medium, or hard? And how should the bot play against each player? Most players never change it, so developers usually just guess.
+
+[0:20–0:45] Odyssey turns that guess into an experiment. One Flagsmith multivariate flag decides the opponent: a fixed medium bot for everyone, an adaptive bot that matches your rating, or a human-like AI trained on real games. Every player is a Flagsmith identity, and the metric is simple: did they start another game within ten minutes?
+
+[0:45–1:05] We didn't invent any player behaviour. We streamed nine hundred twenty-seven thousand real Lichess games and built every simulated player from them: their ratings, how their games end at each rating gap, and whether real players come back after a win or a loss. And we froze our hypotheses and decision rule in git before running anything.
+
+[1:05–1:35] Sixty thousand players went through Flagsmith. Its verdict: Control wins. Matching the opponent changed nothing overall. But split by skill, the effect flips. Beginners came back more with a fair opponent. Players above sixteen hundred came back more with the fixed one, because they win against it. The two cancel out.
+
+[1:35–2:00] Then we took it live. OdysseyBot is a real Lichess bot on self-hosted Flagsmith. For every opponent, it creates an anonymous identity, asks Flagsmith which opponent to be, and reports the result. Against other bots, the adaptive opponent gave perfectly even games, so the matching works. And the human-like AI lost every game. Its rating changes how it plays, not how strong it is. Only real games could show that.
+
+[2:00–2:25] And then real people. Their usernames become anonymous codes, and Flagsmith picks their opponent. Our first player lost, came straight back within a minute, and fought to a hundred-and-eight-move draw. The second lost, hit rematch, and won. That's the metric, happening live.
+
+[2:25–2:45] So, easy, medium, or hard? There's no single right default. Give beginners a fair opponent and strong players a winnable one. In Flagsmith, that's one segment on the player's rating: no code change, no redeploy.
+
+[2:45–2:58] Along the way we found real gotchas: Stockfish can't play weak enough, the human-like AI doesn't get stronger with its rating, and the Flagsmith SDK quietly sends events to the cloud. We documented every one. Odyssey: should the bot let you win? Now you can find out.
