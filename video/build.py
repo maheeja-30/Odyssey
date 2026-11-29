@@ -1,4 +1,4 @@
-"""Render the Odyssey demo video: scenes.html frame by frame, plus narration and soft music.
+﻿"""Render the Odyssey demo video: scenes.html frame by frame, plus narration and soft music.
 
 Inputs: video/out/narration/*.wav (make_narration.py), video/out/assets/game_*.json (fetch_games.py).
 Output: video/out/odyssey-demo.mp4
@@ -21,7 +21,7 @@ OUT = VID / "out"
 FRAMES = OUT / "frames"
 NARR = OUT / "narration"
 FPS = 24
-LEAD, TAIL = 0.35, 0.45          # silence before / after each scene's narration
+LEAD, TAIL = 0.8, 1.4          # silence before / after each scene's narration
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 PREVIEW = "--preview" in sys.argv  # every 12th frame only, for a quick look
 
@@ -34,31 +34,40 @@ def wav_seconds(path: pathlib.Path) -> float:
 # ---- timing ----
 prompt = (ROOT / "docs" / "VIDEO_PROMPT.md").read_text(encoding="utf-8")
 lines = [l for _, l in re.findall(r'^(\d)\. \d:\d\d\S\d:\d\d\..*?Narration: "([^"]+)"', prompt, re.S | re.M)]
-scenes, captions, t = [], [], 0.0
-for i, line in enumerate(lines, 1):
+def split_caption(s: str) -> list[str]:
+    """Keep captions to about two lines: split long sentences right after a comma or colon near
+    the middle, so a joining word ("and", "or") starts the next caption."""
+    parts = []
+    while len(s) > 100:
+        cuts = [m.start() + 1 for m in re.finditer(r"[:,] ", s) if 30 < m.start() < len(s) - 20]
+        if not cuts:
+            break
+        cut = min(cuts, key=lambda c: abs(c - len(s) / 2))
+        parts.append(s[:cut].rstrip(" ,:") + ("…" if s[cut - 1] == ":" else ""))
+        s = s[cut:].strip()
+        s = s[0].upper() + s[1:]
+    parts.append(s)
+    return parts
+
+
+# Sentence timings from make_narration_neural.py (exact start/end of each spoken sentence).
+spoken = json.loads((NARR / "sentences.json").read_text(encoding="utf-8"))
+scenes, captions, sentence_starts, t = [], [], [], 0.0
+for i in range(1, len(lines) + 1):
     speech = wav_seconds(NARR / f"scene_{i}.wav")
     dur = LEAD + speech + TAIL
     scenes.append({"start": round(t, 3), "dur": round(dur, 3), "speech": round(speech, 3)})
-    # One caption per sentence, timed by its share of the characters.
-    sentences = []
-    for s in (x.strip() for x in re.split(r"(?<=[.?!])\s+", line) if x.strip()):
-        # Keep captions to about two lines: split long sentences at ": " or ", " near the middle.
-        while len(s) > 100:
-            # Cut right after the comma or colon, so a joining word ("and", "or") starts the next caption.
-            cuts = [m.start() + 1 for m in re.finditer(r"[:,] ", s) if 30 < m.start() < len(s) - 20]
-            if not cuts:
-                break
-            cut = min(cuts, key=lambda c: abs(c - len(s) / 2))
-            sentences.append(s[:cut].rstrip(" ,:") + ("…" if s[cut - 1] == ":" else ""))
-            s = s[cut:].strip()
-            s = s[0].upper() + s[1:]
-        sentences.append(s)
-    total = sum(len(s) for s in sentences)
-    c0 = t + LEAD
-    for s in sentences:
-        c1 = c0 + speech * len(s) / total
-        captions.append({"start": round(c0, 3), "end": round(c1, 3), "text": s})
-        c0 = c1
+    sentence_starts.append([round(LEAD + s["start"], 3) for s in spoken[str(i)]])
+    for s in spoken[str(i)]:
+        pieces = split_caption(s["text"])
+        total_chars = sum(len(p) for p in pieces)
+        c0, span = t + LEAD + s["start"], s["end"] - s["start"]
+        for k, p in enumerate(pieces):
+            c1 = c0 + span * len(p) / total_chars
+            # Hold the caption through the pause after its sentence, so it doesn't flicker off.
+            end = c1 + (0.6 if k == len(pieces) - 1 else 0)
+            captions.append({"start": round(c0, 3), "end": round(end, 3), "text": p})
+            c0 = c1
     t += dur
 TOTAL = t
 print(f"total length {TOTAL:.1f}s ({int(TOTAL // 60)}:{TOTAL % 60:04.1f})")
@@ -66,6 +75,7 @@ print(f"total length {TOTAL:.1f}s ({int(TOTAL // 60)}:{TOTAL % 60:04.1f})")
 games = {k: json.loads((OUT / "assets" / f"game_{k}.json").read_text(encoding="utf-8")) for k in ("bot", "human")}
 init = ("window.TIMING=" + json.dumps({"scenes": scenes, "total": TOTAL}) + ";"
         "window.CAPTIONS=" + json.dumps(captions) + ";"
+        "window.SENT=" + json.dumps(sentence_starts) + ";"
         "window.GAMES=" + json.dumps(games) + ";")
 
 # ---- frames ----
@@ -99,12 +109,12 @@ for i, s in enumerate(scenes, 1):
     filters.append(f"[{i - 1}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={delay}|{delay}[n{i}]")
 mix = "".join(f"[n{i}]" for i in range(1, len(scenes) + 1))
 filters.append(f"{mix}amix=inputs={len(scenes)}:normalize=0[voice]")
-# Music: a soft, slowly breathing A-major pad (sines), low-passed, about -24 dB under the voice.
-music = (f"aevalsrc='0.06*sin(2*PI*110*t)+0.045*sin(2*PI*164.81*t)+0.04*sin(2*PI*220*t)"
-         f"+0.03*sin(2*PI*277.18*t)+0.02*sin(2*PI*329.63*t)*(0.5+0.5*sin(2*PI*0.08*t))':"
-         f"s=44100:d={TOTAL:.2f}:c=stereo")
-inputs += ["-f", "lavfi", "-i", music]
-filters.append(f"[{len(scenes)}:a]lowpass=f=900,volume=0.5,afade=t=in:d=2,afade=t=out:st={TOTAL - 3:.2f}:d=3[bed]")
+# Music: our own ambient track from music.py (Cmaj9 -> Am9 -> Fmaj9 -> Gsus at 84 BPM), sitting
+# well under the voice.
+music_wav = OUT / "music.wav"
+subprocess.run([sys.executable, str(VID / "music.py"), f"{TOTAL:.2f}", str(music_wav)], check=True)
+inputs += ["-i", str(music_wav)]
+filters.append(f"[{len(scenes)}:a]volume=0.16[bed]")
 filters.append("[voice][bed]amix=inputs=2:normalize=0,alimiter=limit=0.95[aout]")
 audio = OUT / "audio.wav"
 subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", *inputs,
@@ -119,3 +129,4 @@ subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-framerate"
 (OUT / "timing.json").write_text(json.dumps({"scenes": scenes, "captions": captions, "total": TOTAL}, indent=2),
                                  encoding="utf-8")
 print("wrote", final)
+
