@@ -1,0 +1,11 @@
+{
+  "c0": -0.15,
+  "c1": 0.12,
+  "c2": 1.0,
+  "meta": {
+    "kind": "starting rule for the live bot (not calibrated against humans)",
+    "rule": "blunder_rate = 0.24 + 0.0003 * (1500 - rating), clamped to 0-0.9",
+    "anchor": "0.24 was the even-game blunder rate against sampled Maia-2 (data/stockfish_calibration.json)",
+    "check": "the bot logs rating, blunder rate and result per game (data/lichess_games.jsonl) so the rule can be checked"
+  }
+}

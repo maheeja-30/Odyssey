@@ -1,0 +1,232 @@
+{
+  "c0": -1.9276910798981963,
+  "c1": 1.6452800638665594e-17,
+  "c2": 7.996216286702801,
+  "meta": {
+    "method": "Maia-2 (rapid, sampled moves) at Lichess rating R vs Stockfish playing a random legal move with probability p; logistic fit of Maia's score on (R, p)",
+    "stockfish": "Stockfish 19",
+    "think_time_s": 0.05,
+    "games_per_cell": 8,
+    "even_game_blunder_rate": {
+      "1000": 0.241,
+      "1200": 0.241,
+      "1500": 0.241,
+      "1800": 0.241,
+      "2100": 0.241,
+      "2400": 0.241,
+      "2700": 0.241
+    },
+    "cells": [
+      {
+        "maia_rating": 1200,
+        "blunder_rate": 0.1,
+        "games": 8,
+        "observed": 0.125,
+        "fitted": 0.245
+      },
+      {
+        "maia_rating": 1200,
+        "blunder_rate": 0.2,
+        "games": 8,
+        "observed": 0.312,
+        "fitted": 0.419
+      },
+      {
+        "maia_rating": 1200,
+        "blunder_rate": 0.3,
+        "games": 8,
+        "observed": 0.562,
+        "fitted": 0.616
+      },
+      {
+        "maia_rating": 1200,
+        "blunder_rate": 0.45,
+        "games": 8,
+        "observed": 1.0,
+        "fitted": 0.842
+      },
+      {
+        "maia_rating": 1200,
+        "blunder_rate": 0.6,
+        "games": 8,
+        "observed": 0.938,
+        "fitted": 0.946
+      },
+      {
+        "maia_rating": 1200,
+        "blunder_rate": 0.75,
+        "games": 8,
+        "observed": 0.938,
+        "fitted": 0.983
+      },
+      {
+        "maia_rating": 1500,
+        "blunder_rate": 0.1,
+        "games": 8,
+        "observed": 0.0,
+        "fitted": 0.245
+      },
+      {
+        "maia_rating": 1500,
+        "blunder_rate": 0.2,
+        "games": 8,
+        "observed": 0.5,
+        "fitted": 0.419
+      },
+      {
+        "maia_rating": 1500,
+        "blunder_rate": 0.3,
+        "games": 8,
+        "observed": 0.812,
+        "fitted": 0.616
+      },
+      {
+        "maia_rating": 1500,
+        "blunder_rate": 0.45,
+        "games": 8,
+        "observed": 0.875,
+        "fitted": 0.842
+      },
+      {
+        "maia_rating": 1500,
+        "blunder_rate": 0.6,
+        "games": 8,
+        "observed": 0.812,
+        "fitted": 0.946
+      },
+      {
+        "maia_rating": 1500,
+        "blunder_rate": 0.75,
+        "games": 8,
+        "observed": 0.938,
+        "fitted": 0.983
+      },
+      {
+        "maia_rating": 1800,
+        "blunder_rate": 0.1,
+        "games": 8,
+        "observed": 0.125,
+        "fitted": 0.245
+      },
+      {
+        "maia_rating": 1800,
+        "blunder_rate": 0.2,
+        "games": 8,
+        "observed": 0.625,
+        "fitted": 0.419
+      },
+      {
+        "maia_rating": 1800,
+        "blunder_rate": 0.3,
+        "games": 8,
+        "observed": 0.875,
+        "fitted": 0.616
+      },
+      {
+        "maia_rating": 1800,
+        "blunder_rate": 0.45,
+        "games": 8,
+        "observed": 0.938,
+        "fitted": 0.842
+      },
+      {
+        "maia_rating": 1800,
+        "blunder_rate": 0.6,
+        "games": 8,
+        "observed": 1.0,
+        "fitted": 0.946
+      },
+      {
+        "maia_rating": 1800,
+        "blunder_rate": 0.75,
+        "games": 8,
+        "observed": 1.0,
+        "fitted": 0.983
+      },
+      {
+        "maia_rating": 2100,
+        "blunder_rate": 0.1,
+        "games": 8,
+        "observed": 0.25,
+        "fitted": 0.245
+      },
+      {
+        "maia_rating": 2100,
+        "blunder_rate": 0.2,
+        "games": 8,
+        "observed": 0.5,
+        "fitted": 0.419
+      },
+      {
+        "maia_rating": 2100,
+        "blunder_rate": 0.3,
+        "games": 8,
+        "observed": 0.625,
+        "fitted": 0.616
+      },
+      {
+        "maia_rating": 2100,
+        "blunder_rate": 0.45,
+        "games": 8,
+        "observed": 0.688,
+        "fitted": 0.842
+      },
+      {
+        "maia_rating": 2100,
+        "blunder_rate": 0.6,
+        "games": 8,
+        "observed": 1.0,
+        "fitted": 0.946
+      },
+      {
+        "maia_rating": 2100,
+        "blunder_rate": 0.75,
+        "games": 8,
+        "observed": 1.0,
+        "fitted": 0.983
+      },
+      {
+        "maia_rating": 2400,
+        "blunder_rate": 0.1,
+        "games": 8,
+        "observed": 0.062,
+        "fitted": 0.245
+      },
+      {
+        "maia_rating": 2400,
+        "blunder_rate": 0.2,
+        "games": 8,
+        "observed": 0.375,
+        "fitted": 0.419
+      },
+      {
+        "maia_rating": 2400,
+        "blunder_rate": 0.3,
+        "games": 8,
+        "observed": 0.75,
+        "fitted": 0.616
+      },
+      {
+        "maia_rating": 2400,
+        "blunder_rate": 0.45,
+        "games": 8,
+        "observed": 1.0,
+        "fitted": 0.842
+      },
+      {
+        "maia_rating": 2400,
+        "blunder_rate": 0.6,
+        "games": 8,
+        "observed": 0.812,
+        "fitted": 0.946
+      },
+      {
+        "maia_rating": 2400,
+        "blunder_rate": 0.75,
+        "games": 8,
+        "observed": 0.812,
+        "fitted": 0.983
+      }
+    ]
+  }
+}

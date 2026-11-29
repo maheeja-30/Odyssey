@@ -1,0 +1,51 @@
+{
+  "intercept": 795.1492950097211,
+  "slope": 0.24778520178650787,
+  "meta": {
+    "method": "Maia-2 (rapid) at Lichess rating R vs Stockfish UCI_Elo E; Elo-curve fit per R, then weighted line across R",
+    "stockfish": "Stockfish 19",
+    "stockfish_elo_range": [
+      1320,
+      3190
+    ],
+    "think_time_s": 0.1,
+    "games_per_cell": 8,
+    "per_rating": [
+      {
+        "maia_rating": 1200,
+        "stockfish_equivalent": 973.3,
+        "se": 148.6,
+        "games": 48,
+        "maia_mean_score": 0.031
+      },
+      {
+        "maia_rating": 1500,
+        "stockfish_equivalent": 1268.9,
+        "se": 85.4,
+        "games": 48,
+        "maia_mean_score": 0.125
+      },
+      {
+        "maia_rating": 1800,
+        "stockfish_equivalent": 1199.8,
+        "se": 94.2,
+        "games": 48,
+        "maia_mean_score": 0.094
+      },
+      {
+        "maia_rating": 2100,
+        "stockfish_equivalent": 1224.4,
+        "se": 90.7,
+        "games": 48,
+        "maia_mean_score": 0.104
+      },
+      {
+        "maia_rating": 2400,
+        "stockfish_equivalent": 1428.6,
+        "se": 73.7,
+        "games": 48,
+        "maia_mean_score": 0.219
+      }
+    ]
+  }
+}

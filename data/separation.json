@@ -1,0 +1,27 @@
+{
+  "low": 1200,
+  "high": 2000,
+  "elo_expected_high_score": 0.99,
+  "temperatures": [
+    {
+      "temperature": 1.0,
+      "games": 16,
+      "high_score": 0.625
+    },
+    {
+      "temperature": 0.5,
+      "games": 16,
+      "high_score": 0.562
+    },
+    {
+      "temperature": 0.25,
+      "games": 16,
+      "high_score": 0.5
+    },
+    {
+      "temperature": 0.0,
+      "games": 16,
+      "high_score": 0.5
+    }
+  ]
+}

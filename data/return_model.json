@@ -1,0 +1,150 @@
+{
+  "features": [
+    "intercept",
+    "won",
+    "drew",
+    "rating_gap_400",
+    "log_plies",
+    "games_before"
+  ],
+  "weights": [
+    1.4662113804054322,
+    0.1362570615688204,
+    0.2280069453437979,
+    -0.08383020163051745,
+    -0.37942311174735605,
+    0.14921652346562309
+  ],
+  "meta": {
+    "source": "Lichess open database (2026-10, first 300 MB)",
+    "rows": "rated rapid games between humans, one row per player",
+    "label": "another game started within 600s of this game's estimated end",
+    "games_parsed": 926993,
+    "train": {
+      "n": 152254,
+      "base_rate": 0.56,
+      "log_loss": 0.66417,
+      "log_loss_constant_model": 0.68593,
+      "auc": 0.6213,
+      "calibration": [
+        {
+          "predicted": 0.4336,
+          "observed": 0.4279,
+          "n": 15229
+        },
+        {
+          "predicted": 0.4696,
+          "observed": 0.4458,
+          "n": 15226
+        },
+        {
+          "predicted": 0.4913,
+          "observed": 0.4752,
+          "n": 15228
+        },
+        {
+          "predicted": 0.5104,
+          "observed": 0.4871,
+          "n": 15231
+        },
+        {
+          "predicted": 0.5292,
+          "observed": 0.5221,
+          "n": 15227
+        },
+        {
+          "predicted": 0.5499,
+          "observed": 0.5559,
+          "n": 15226
+        },
+        {
+          "predicted": 0.5743,
+          "observed": 0.5891,
+          "n": 15227
+        },
+        {
+          "predicted": 0.606,
+          "observed": 0.6436,
+          "n": 15226
+        },
+        {
+          "predicted": 0.6547,
+          "observed": 0.6914,
+          "n": 15226
+        },
+        {
+          "predicted": 0.7809,
+          "observed": 0.7615,
+          "n": 15226
+        }
+      ]
+    },
+    "test_later_in_time": {
+      "n": 65222,
+      "base_rate": 0.5343,
+      "log_loss": 0.66679,
+      "log_loss_constant_model": 0.69079,
+      "auc": 0.6297,
+      "calibration": [
+        {
+          "predicted": 0.4332,
+          "observed": 0.3963,
+          "n": 6523
+        },
+        {
+          "predicted": 0.4688,
+          "observed": 0.4065,
+          "n": 6522
+        },
+        {
+          "predicted": 0.4906,
+          "observed": 0.4462,
+          "n": 6522
+        },
+        {
+          "predicted": 0.5096,
+          "observed": 0.4549,
+          "n": 6522
+        },
+        {
+          "predicted": 0.5285,
+          "observed": 0.4937,
+          "n": 6522
+        },
+        {
+          "predicted": 0.549,
+          "observed": 0.5219,
+          "n": 6522
+        },
+        {
+          "predicted": 0.5729,
+          "observed": 0.5792,
+          "n": 6523
+        },
+        {
+          "predicted": 0.6041,
+          "observed": 0.6137,
+          "n": 6523
+        },
+        {
+          "predicted": 0.6525,
+          "observed": 0.671,
+          "n": 6522
+        },
+        {
+          "predicted": 0.7804,
+          "observed": 0.7599,
+          "n": 6523
+        }
+      ]
+    },
+    "weights": {
+      "intercept": 1.46621,
+      "won": 0.13626,
+      "drew": 0.22801,
+      "rating_gap_400": -0.08383,
+      "log_plies": -0.37942,
+      "games_before": 0.14922
+    }
+  }
+}

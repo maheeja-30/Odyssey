@@ -1,0 +1,24 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+maia2_models/
+*.pgn
+*.pgn.zst
+
+# Data: keep the small derived files that make results reproducible; ignore live player data.
+data/*
+!data/return_model.json
+!data/ratings.json
+!data/outcomes_by_gap.json
+!data/stockfish_calibration.json
+!data/calibration_games.jsonl
+!data/calibration_uci_elo.json
+!data/calibration_uci_elo_games.jsonl
+!data/separation.json
+!data/live_mapping.json
+
+# Runs: keep summaries, not the per-player rows.
+runs/*
+!runs/*-summary.json
