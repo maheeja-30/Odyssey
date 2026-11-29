@@ -19,6 +19,8 @@ data/*
 !data/separation.json
 !data/live_mapping.json
 
+data/dryrun/
+
 # Runs: keep summaries, not the per-player rows.
 runs/*
 !runs/*-summary.json

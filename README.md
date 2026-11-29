@@ -93,6 +93,18 @@ Run `confirmatory2`, seed 2026. Analysis: `runs/confirmatory2-analysis-summary.j
 | **A/A** (humanlike vs adaptive, identical by design) | −0.70 pts, 95% CI −1.68 to +0.28, which includes 0 ✅ |
 | **H1** adaptive vs fixed, everyone | **−0.19 pts** (95% CI −1.17 to +0.79), P(adaptive beats fixed) = 0.35, so **keep `fixed`** |
 
+### The same result in Flagsmith's own dashboard
+Flagsmith Experimentation independently reports the same picture:
+- **59,747 players enrolled.** The 253-player gap is the events lost during the logged interruption: about 85 per arm, evenly spread.
+- **Rates** of 50.9% / 50.7% / 50.0%.
+- **Winning variation: Control**, with a 59% chance to be best, so no variant reaches the 95% bar.
+
+Flagsmith shows *relative* differences (adaptive −0.3%), while the table above uses *percentage points*.
+
+![Flagsmith results: 59,747 enrolled, winning variation Control](docs/images/flagsmith-simulation-results.png)
+![Flagsmith per-variant exposures, rates, credible intervals and win probability](docs/images/flagsmith-simulation-variants.png)
+![Flagsmith enrolment: 34% / 33% / 33%](docs/images/flagsmith-simulation-exposures.png)
+
 ### H3: the effect flips by skill
 | Band | `fixed` | `adaptive` | Difference [95% CI] | P(adaptive > fixed) |
 |---|---|---|---|---|
