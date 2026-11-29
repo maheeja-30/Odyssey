@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odyssey: Should the Bot Let You Win?</title>
+<meta name="description" content="A Flagsmith Experimentation study: what should a game's default difficulty be? 60,000 players from real Lichess games, plus a live Lichess bot.">
+<style>
+  :root { --cream:#EEEED2; --green:#769656; --green-d:#4E6B36; --ink:#22301B; --ink2:#4A5A3F; --line:#D9D8B8; --white:#FFFFFA; --brown:#B58863; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); line-height: 1.55;
+    background: repeating-conic-gradient(rgba(118,150,86,.06) 0 25%, transparent 0 50%) 0 0 / 96px 96px, var(--cream); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; }
+  .kicker { font-family: "Cascadia Mono", Consolas, monospace; font-size: 14px; letter-spacing: 3px; font-weight: 700;
+    color: var(--green-d); text-transform: uppercase; }
+  h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.02; letter-spacing: -2px; margin: 12px 0 14px; font-weight: 900; }
+  h1 span { color: var(--green-d); }
+  h2 { font-size: 30px; letter-spacing: -.5px; margin: 56px 0 14px; }
+  .lead { font-size: 20px; color: var(--ink2); max-width: 760px; }
+  .card { background: var(--white); border: 2px solid var(--line); border-radius: 18px; padding: 22px 24px;
+    box-shadow: 0 14px 40px rgba(60,80,40,.10); }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .big { font-size: 34px; font-weight: 800; color: var(--green-d); }
+  .muted { color: var(--ink2); }
+  .pill { display: inline-block; background: var(--green); color: #fff; font-weight: 700; border-radius: 999px;
+    padding: 6px 14px; font-size: 14px; margin: 0 6px 6px 0; text-decoration: none; }
+  .pill.soft { background: #fff; color: var(--green-d); border: 2px solid var(--green); }
+  .video { position: relative; padding-top: 56.25%; border-radius: 18px; overflow: hidden; margin-top: 28px;
+    border: 6px solid #fff; box-shadow: 0 20px 60px rgba(60,80,40,.2); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); font-size: 16px; }
+  th { background: #E4ECD6; color: var(--green-d); font-size: 14px; letter-spacing: .5px; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; background: #E4ECD6; padding: 1px 6px; border-radius: 6px; font-size: .92em; }
+  .bars { display: grid; gap: 14px; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 230px; align-items: center; gap: 14px; }
+  .track { position: relative; height: 36px; background: #fff; border: 2px solid var(--line); border-radius: 10px; }
+  .mid { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 2px; background: var(--ink2); }
+  .fill { position: absolute; top: 4px; bottom: 4px; border-radius: 6px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border-radius: 14px; border: 2px solid var(--line); box-shadow: 0 14px 40px rgba(60,80,40,.12); }
+  figcaption { font-size: 14px; color: var(--ink2); margin-top: 8px; }
+  .shots { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  a { color: var(--green-d); }
+  footer { margin-top: 64px; font-size: 14px; color: var(--ink2); }
+  @media (max-width: 640px) { .bar-row { grid-template-columns: 80px 1fr; } .bar-row .v { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Odyssey · Flagsmith Experimentation Hackathon · Track 01</div>
+  <h1>Should the bot<br><span>let you win?</span></h1>
+  <p class="lead">Every game with a computer opponent has to pick a default: easy, medium or hard. Most players never change it, so developers guess. We tested it with Flagsmith, using 60,000 players built from real Lichess games and a live chess bot on Lichess.</p>
+  <p>
+    <a class="pill" href="https://github.com/maheeja-30/Odyssey">Code on GitHub</a>
+    <a class="pill soft" href="https://github.com/maheeja-30/Odyssey/blob/main/docs/PREREGISTRATION.md">Pre-registration</a>
+    <a class="pill soft" href="https://lichess.org/@/OdysseyBot">OdysseyBot on Lichess</a>
+    <a class="pill soft" href="https://www.youtube.com/watch?v=9U2LB_kUNkw">Demo video</a>
+  </p>
+
+  <div class="video">
+    <iframe src="https://www.youtube-nocookie.com/embed/9U2LB_kUNkw" title="Odyssey demo video"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+
+  <h2>One flag, three opponents</h2>
+  <div class="grid">
+    <div class="card"><span class="pill">fixed · control</span><p>The same 1500-strength opponent for everyone.</p></div>
+    <div class="card"><span class="pill soft">adaptive</span><p>Matched to the player's own rating (Stockfish with a calibrated blunder rate).</p></div>
+    <div class="card"><span class="pill soft">humanlike</span><p>Maia-2, an AI trained on millions of real human games, at the player's rating.</p></div>
+  </div>
+  <p class="muted">A Flagsmith multivariate flag, <code>opponent_policy</code>, split 34/33/33. Every player is a Flagsmith identity with their rating as a trait. The metric is <code>played_again</code>: did they start another game within 10 minutes? The design was <b>pre-registered in git before any data</b>.</p>
+
+  <h2>The result: nothing overall, until you split by skill</h2>
+  <div class="grid">
+    <div class="card"><div class="muted">Players in Flagsmith</div><div class="big">59,747</div></div>
+    <div class="card"><div class="muted">Real Lichess games behind them</div><div class="big">927,000</div></div>
+    <div class="card"><div class="muted">Flagsmith's verdict</div><div class="big">Control wins</div><div class="muted">59% chance to be best</div></div>
+  </div>
+  <p>Overall, matching the opponent changed nothing: 50.9% (fixed) vs 50.7% (adaptive). But the effect <b>flips by rating band</b>:</p>
+  <div class="card bars">
+    <div class="muted" style="display:grid;grid-template-columns:110px 1fr 230px;gap:14px;font-size:14px;font-weight:700;">
+      <span></span><span style="display:flex;justify-content:space-between;"><span>◀ fixed brings them back</span><span>adaptive brings them back ▶</span></span><span></span></div>
+    <div class="bar-row"><b>&lt; 1200</b><div class="track"><div class="mid"></div><div class="fill" style="left:50%;width:32%;background:var(--green)"></div></div><span class="v">adaptive <b>+1.9 pts</b> · 97%</span></div>
+    <div class="bar-row"><b>1200–1599</b><div class="track"><div class="mid"></div><div class="fill" style="left:50%;width:2.5%;background:var(--green)"></div></div><span class="v">+0.2 · no difference</span></div>
+    <div class="bar-row"><b>1600–1999</b><div class="track"><div class="mid"></div><div class="fill" style="left:18%;width:32%;background:var(--brown)"></div></div><span class="v">fixed <b>+1.9 pts</b> · 98%</span></div>
+    <div class="bar-row"><b>2000+</b><div class="track"><div class="mid"></div><div class="fill" style="left:3%;width:47%;background:var(--brown)"></div></div><span class="v">fixed +2.8 · small sample</span></div>
+  </div>
+  <p><b>Beginners come back when the game is fair. Strong players come back when they win.</b> So there's no single right default: the answer is a Flagsmith segment on the player's rating, with no code change and no redeploy.</p>
+
+  <h2>Live on Lichess</h2>
+  <table>
+    <tr><th>Layer</th><th>Games</th><th>What it showed</th></tr>
+    <tr><td>vs real bots</td><td>26</td><td><b>adaptive</b> gave exactly even games (opponent score 0.50). <b>humanlike</b> lost all 7: Maia-2's rating changes its style, not its strength.</td></tr>
+    <tr><td>vs real people</td><td>7 (4 players)</td><td><b>3 of 4 came back on their own.</b> Player 1 lost, came back within a minute and drew a 108-ply game. Two others lost, hit Rematch, and won.</td></tr>
+  </table>
+  <p class="muted">The live layers are exploratory by design: small samples, and no ship decision rests on them. Usernames are hashed before they reach Flagsmith or any file.</p>
+
+  <h2>In Flagsmith</h2>
+  <div class="shots">
+    <figure><img src="images/fs-experiment-simulation.png" alt="Flagsmith experiment: hypothesis, Control is the winner, 34/33/33 rollout"><figcaption>The simulation experiment: hypothesis, "Control is the winner", 34/33/33 rollout.</figcaption></figure>
+    <figure><img src="images/fs-simulation-analysis.png" alt="Flagsmith analysis table with exposures, rates, credible intervals and win probability"><figcaption>Per-variant exposures, rates, credible intervals and win probability.</figcaption></figure>
+    <figure><img src="images/fs-flag-variants.png" alt="The opponent_policy flag and its variants"><figcaption>The <code>opponent_policy</code> flag and its variants.</figcaption></figure>
+    <figure><img src="images/fs-humans-analysis.png" alt="The lichess-humans experiment: exposures by variant"><figcaption>The live <code>lichess-humans</code> experiment.</figcaption></figure>
+  </div>
+
+  <h2>What we learned on the way</h2>
+  <div class="grid">
+    <div class="card"><b>Stockfish can't play weak enough.</b><p class="muted">Even at its minimum (UCI_Elo 1320) it beat 1200–2100 Maia players 80–95% of the time, so we used calibrated random blunders instead.</p></div>
+    <div class="card"><b>Maia-2: style, not strength.</b><p class="muted">Maia-2 at 2000 beat Maia-2 at 1200 only 50–62% of the time, where Elo predicts 99%.</p></div>
+    <div class="card"><b>SDK events default to Flagsmith Cloud.</b><p class="muted">Even when self-hosted. We caught it, routed events to our server, and added a test that guards it.</p></div>
+  </div>
+
+  <footer>
+    Built with Flagsmith (self-hosted), Python, python-chess, Stockfish, Maia-2 and the Lichess API, for Toggle Wars, the Flagsmith Experimentation Hackathon by WeMakeDevs.
+    Full details, data and reproduction steps are in the <a href="https://github.com/maheeja-30/Odyssey">README</a>.
+  </footer>
+</div>
+</body>
+</html>
