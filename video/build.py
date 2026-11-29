@@ -73,9 +73,18 @@ TOTAL = t
 print(f"total length {TOTAL:.1f}s ({int(TOTAL // 60)}:{TOTAL % 60:04.1f})")
 
 games = {k: json.loads((OUT / "assets" / f"game_{k}.json").read_text(encoding="utf-8")) for k in ("bot", "human")}
+
+# Live human counts, from the bot's own records (hashed identities only).
+live_games = [json.loads(l) for l in (ROOT / "data" / "lichess_games.jsonl").read_text(encoding="utf-8").splitlines()
+              if l.strip()]
+sessions = json.loads((ROOT / "data" / "lichess_sessions.json").read_text(encoding="utf-8"))
+humans = sorted({g["identity"] for g in live_games if g["source"] == "human"})
+LIVE = {"humans": len(humans), "returned": sum(1 for h in humans if sessions.get(h, {}).get("returned"))}
+print("live humans:", LIVE)
 init = ("window.TIMING=" + json.dumps({"scenes": scenes, "total": TOTAL}) + ";"
         "window.CAPTIONS=" + json.dumps(captions) + ";"
         "window.SENT=" + json.dumps(sentence_starts) + ";"
+        "window.LIVE=" + json.dumps(LIVE) + ";"
         "window.GAMES=" + json.dumps(games) + ";")
 
 # ---- frames ----
