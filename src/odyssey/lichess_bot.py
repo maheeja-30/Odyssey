@@ -297,7 +297,7 @@ class OdysseyBot:
         """
         cooldown: dict[str, float] = {}
         while True:
-            time.sleep(45)
+            time.sleep(20)
             with self.lock:
                 if len(self.active) >= MAX_GAMES:
                     continue
@@ -313,7 +313,7 @@ class OdysseyBot:
                     outcome = self.li.challenge_and_wait(
                         target["username"],
                         {"rated": "false", "clock.limit": 180, "clock.increment": 2, "variant": "standard"},
-                        wait_seconds=120)
+                        wait_seconds=40)
                     log.info("challenge to bot %s: %s (%d refused before it)", target["username"], outcome, refused)
                     if outcome == "accepted":
                         break
