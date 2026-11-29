@@ -249,7 +249,24 @@ class OdysseyBot:
         identity = lichess_identity(opp.get("id", name), self.salt)
         client = self.experiments[source]
 
-        policy = client.assign(identity, traits_for(rating, source=f"lichess-{source}", time_control=full.get("speed", "")))
+        traits = traits_for(rating, source=f"lichess-{source}", time_control=full.get("speed", ""))
+        policy = None
+        for attempt in range(3):
+            try:
+                policy = client.assign(identity, traits)
+                break
+            except Exception as exc:
+                log.warning("Flagsmith assignment failed (attempt %d of 3): %s", attempt + 1, exc)
+                time.sleep(2 * (attempt + 1))
+        if policy is None:
+            # Without a recorded assignment the game can't count, so end it cleanly. Lichess
+            # allows aborting before both sides have moved.
+            log.warning("aborting game %s: no Flagsmith assignment", game_id)
+            try:
+                self.li.post(f"/api/bot/game/{game_id}/abort")
+            except Exception:
+                self.li.post(f"/api/bot/game/{game_id}/resign")
+            return
         spec = opponent_for(policy, rating, self.fixed_rating, self.blunder_rate_for)
         mover = self.make_mover(spec, rating)
         if self.sessions.game_started(identity, time.time()):
@@ -296,6 +313,7 @@ class OdysseyBot:
         A bot that's refused is skipped until its limit resets (or for an hour, for other refusals).
         """
         cooldown: dict[str, float] = {}
+        accepted_before: set[str] = set()
         while True:
             time.sleep(20)
             with self.lock:
@@ -307,8 +325,11 @@ class OdysseyBot:
             except Exception as exc:
                 log.warning("couldn't list online bots: %s", exc)
                 continue
+            # Bots that accepted before go first; the rest in random order.
+            random.shuffle(bots)
+            bots.sort(key=lambda b: b["id"] not in accepted_before)
             refused = 0
-            for target in random.sample(bots, k=min(25, len(bots))):
+            for target in bots[:25]:
                 try:
                     outcome = self.li.challenge_and_wait(
                         target["username"],
@@ -316,9 +337,12 @@ class OdysseyBot:
                         wait_seconds=40)
                     log.info("challenge to bot %s: %s (%d refused before it)", target["username"], outcome, refused)
                     if outcome == "accepted":
+                        accepted_before.add(target["id"])
                         break
                     refused += 1
-                    cooldown[target["id"]] = time.time() + 3600
+                    # A bot that accepted before was probably just busy: retry soon.
+                    busy = target["id"] in accepted_before or outcome == "timeout"
+                    cooldown[target["id"]] = time.time() + (300 if busy else 6 * 3600)
                 except Exception as exc:
                     refused += 1
                     wait = 3600

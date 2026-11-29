@@ -62,8 +62,10 @@ class FlagsmithExperiment:
             max_buffer_items=max_buffer_items,
             flush_interval_seconds=flush_interval_seconds,
         )
+        # 30s instead of the SDK's 10s: a self-hosted Flagsmith slows down while it computes
+        # experiment results (e.g. when someone opens the results page).
         self._client = Flagsmith(environment_key=environment_key, api_url=api_url, enable_events=True,
-                                 event_processor_config=config)
+                                 event_processor_config=config, request_timeout_seconds=30)
         self._flag = flag_name
         self.events_url = config.events_api_url
 
