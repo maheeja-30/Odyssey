@@ -1,6 +1,6 @@
 # Pre-registration
 
-> **Status: DRAFT.** It's frozen by the commit that changes this line to "FROZEN". That commit must come before the confirmatory simulation run and before the live bot goes online. After freezing, changes go only in the dated "Deviations" section at the bottom.
+> **Status: FROZEN on 2026-11-29**, before the confirmatory simulation run and before the live bot went online. The commit that made this change is the timestamped proof. From here on, changes go only in the dated "Deviations" section at the bottom.
 
 ## Question
 Does an opponent matched to your strength keep you playing longer than one with a fixed strength? And does it matter whether that matched opponent plays like a machine or like a person?
