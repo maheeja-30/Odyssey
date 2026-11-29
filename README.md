@@ -4,7 +4,7 @@
 
 Built for **Toggle Wars** (Flagsmith × WeMakeDevs): **Track 01, Test Something Real**, plus **Track 03**, because the live part is a reusable Flagsmith-powered Lichess bot on self-hosted Flagsmith.
 
-> 🎥 **Demo video:** _link added before submission_
+> 🎥 **Demo video:** [youtube.com/watch?v=9U2LB_kUNkw](https://www.youtube.com/watch?v=9U2LB_kUNkw) (2:50)
 > ♟️ **Play the bot:** [lichess.org/@/OdysseyBot](https://lichess.org/@/OdysseyBot) (casual games, 3+2 or slower)
 
 ---
